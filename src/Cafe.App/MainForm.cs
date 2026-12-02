@@ -99,6 +99,19 @@ public sealed class MainForm : Form
         tabs.TabPages.Add(page);
     }
 
+    /// <summary>Set the splitter once the container is big enough (ctor sizes are ~0).</summary>
+    static void DeferSplit(SplitContainer sc, int dist)
+    {
+        bool done = false;
+        sc.Panel1MinSize = 50; sc.Panel2MinSize = 50;
+        sc.Layout += (s2, e2) =>
+        {
+            if (done) return;
+            int size = sc.Orientation == Orientation.Vertical ? sc.Width : sc.Height;
+            if (size > dist + 120) { try { sc.SplitterDistance = dist; } catch { } done = true; }
+        };
+    }
+
     // ---------- shared helpers ----------
     static DataGridView MkGrid()
     {
@@ -140,8 +153,14 @@ public sealed class MainForm : Form
     void Run(Action a, Action after = null)
     {
         try { a(); after?.Invoke(); }
-        catch (CafeException ex) { MessageBox.Show(this, Lang.Err(ex.Message), Lang.T("error"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, Lang.T("error"), MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        catch (CafeException ex) { Report(Lang.Err(ex.Message)); }
+        catch (Exception ex) { Report(ex.ToString()); }
+    }
+
+    void Report(string msg)
+    {
+        if (Program.Headless) { try { Console.Error.WriteLine("UI-ERR: " + msg); } catch { } return; }
+        MessageBox.Show(this, msg, Lang.T("error"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 
     bool Confirm(string msg) => MessageBox.Show(this, msg, "Café", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
@@ -172,7 +191,8 @@ public sealed class MainForm : Form
     // ---------- POS ----------
     Control BuildPos()
     {
-        var split = new SplitContainer { Dock = DockStyle.Fill, SplitterDistance = 700 };
+        var split = new SplitContainer { Dock = DockStyle.Fill };
+        DeferSplit(split, 700);
         prodPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(4) };
         split.Panel1.Controls.Add(prodPanel);
 
@@ -342,7 +362,8 @@ public sealed class MainForm : Form
         ingGrid = MkGrid();
         if (user.IsAdmin)
         {
-            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 320 };
+            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
+            DeferSplit(split, 320);
             split.Panel1.Controls.Add(ingGrid);
             var grp = new GroupBox { Text = Lang.T("moves"), Dock = DockStyle.Fill };
             moveGrid = MkGrid();
@@ -637,7 +658,8 @@ public sealed class MainForm : Form
         addB.Click += (s, e) => EditUser(0);
         editB.Click += (s, e) => { long id = SelId(usersGrid); if (id > 0) EditUser(id); };
         bar.Controls.Add(addB); bar.Controls.Add(editB); bar.Controls.Add(shFrom); bar.Controls.Add(shTo); bar.Controls.Add(go);
-        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterDistance = 260 };
+        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
+        DeferSplit(split, 260);
         usersGrid = MkGrid(); shiftsGrid = MkGrid();
         split.Panel1.Controls.Add(usersGrid);
         split.Panel2.Controls.Add(Group(Lang.T("shifts"), shiftsGrid));
