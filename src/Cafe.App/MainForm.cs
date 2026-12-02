@@ -100,15 +100,18 @@ public sealed class MainForm : Form
     }
 
     /// <summary>Set the splitter once the container is big enough (ctor sizes are ~0).</summary>
-    static void DeferSplit(SplitContainer sc, int dist)
+    static void DeferSplit(SplitContainer sc, int dist, int min2 = 0)
     {
         bool done = false;
-        sc.Panel1MinSize = 50; sc.Panel2MinSize = 50;
         sc.Layout += (s2, e2) =>
         {
             if (done) return;
             int size = sc.Orientation == Orientation.Vertical ? sc.Width : sc.Height;
-            if (size > dist + 120) { try { sc.SplitterDistance = dist; } catch { } done = true; }
+            if (size > dist + Math.Max(120, min2 + 50))
+            {
+                try { sc.SplitterDistance = dist; if (min2 > 0) sc.Panel2MinSize = min2; } catch { }
+                done = true;
+            }
         };
     }
 
@@ -192,7 +195,7 @@ public sealed class MainForm : Form
     Control BuildPos()
     {
         var split = new SplitContainer { Dock = DockStyle.Fill };
-        DeferSplit(split, 700);
+        DeferSplit(split, 700, 320);
         prodPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(4) };
         split.Panel1.Controls.Add(prodPanel);
 
@@ -243,7 +246,6 @@ public sealed class MainForm : Form
         right.Controls.Add(totLbl, 0, 3);
         right.Controls.Add(pay, 0, 4);
         split.Panel2.Controls.Add(right);
-        split.Panel2MinSize = 320;
         return Wrap("pos", split);
     }
 
