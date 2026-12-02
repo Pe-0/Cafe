@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>Cafe</AssemblyName>
+    <RootNamespace>Cafe.App</RootNamespace>
+    <AssemblyTitle>Café</AssemblyTitle>
+    <Product>Café</Product>
+    <Description>Café — نقطة بيع لكافيه صغير / point of sale for a small café</Description>
+    <Version>1.0.0</Version>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ApplicationDefaultFont>Segoe UI, 10pt</ApplicationDefaultFont>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cafe.Core\Cafe.Core.csproj" />
+  </ItemGroup>
+
+</Project>
