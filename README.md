@@ -30,6 +30,10 @@ Change both passwords from **Settings → Change password** on first run.
 - **Phone sync:** the app pushes sales, stock and products to the manager's phone dashboard (Supabase) every 30 seconds, plus a full daily cloud backup. Enter the device password once in Settings → Phone sync. The phone dashboard is the same one used by the old cafe-manager app.
 - **Arabic and English UI**, Arabic (right-to-left) by default; switch in Settings.
 
+## Phone app (manager)
+
+The manager can follow the café from a phone browser: **https://pe-0.github.io/Cafe/** — live sales, today's profit, stock levels with low-stock alerts, shifts and the audit log. Sign in with the sync account (the same email + device password entered in Settings → Phone sync on the PC). It works even offline with the last synced data.
+
 ## Data
 
 Everything lives in `%LocalAppData%\Cafe\cafe.db`. The schema is compatible with the old cafe-manager app, so the phone dashboard works with either.
