@@ -33,4 +33,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest out/Cafe.exe --title "Café (latest)" --notes "Windows exe, single file, no install. Default logins: admin/admin123 (manager), cashier/cashier123. Change them in Settings."
+          files="out/Cafe.exe"
+          if ls shots/*.png >/dev/null 2>&1; then files="$files shots/*.png"; fi
+          gh release create latest $files --title "Café (latest)" --notes "Windows exe, single file, no install. Default logins: admin/admin123 (manager), cashier/cashier123. Change them in Settings. UI screenshots are attached too."
