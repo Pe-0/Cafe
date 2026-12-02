@@ -59,7 +59,7 @@ public sealed class MainForm : Form
         Width = 1160; Height = 740; MinimumSize = new Size(900, 600);
         Text = svc.Setting("cafe_name", "Café") + "  •  " + user.Name + " (" + Lang.T(user.IsAdmin ? "admin" : "cashier") + ")";
 
-        var top = new Panel { Dock = DockStyle.Top, Height = 46, BackColor = Color.FromArgb(58, 42, 33) };
+        var top = new Panel { Dock = DockStyle.Top, Height = 52, BackColor = Ink };
         var title = new Label
         {
             Text = svc.Setting("cafe_name", "Café"),
@@ -116,9 +116,12 @@ public sealed class MainForm : Form
     }
 
     // ---------- shared helpers ----------
+    static readonly Color Ink = Color.FromArgb(58, 42, 33);
+    static readonly Color Accent = Color.FromArgb(141, 110, 99);
+
     static DataGridView MkGrid()
     {
-        return new DataGridView
+        var g = new DataGridView
         {
             Dock = DockStyle.Fill,
             ReadOnly = true,
@@ -130,7 +133,21 @@ public sealed class MainForm : Form
             MultiSelect = false,
             BackgroundColor = Color.White,
             BorderStyle = BorderStyle.None,
+            GridColor = Color.FromArgb(231, 226, 220),
+            EnableHeadersVisualStyles = false,
+            ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize,
         };
+        g.ColumnHeadersDefaultCellStyle.BackColor = Ink;
+        g.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+        g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
+        g.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        g.ColumnHeadersDefaultCellStyle.Padding = new Padding(4);
+        g.DefaultCellStyle.Padding = new Padding(4, 2, 4, 2);
+        g.DefaultCellStyle.SelectionBackColor = Accent;
+        g.DefaultCellStyle.SelectionForeColor = Color.White;
+        g.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(249, 246, 242);
+        g.RowTemplate.Height = 30;
+        return g;
     }
 
     static FlowLayoutPanel Toolbar()
@@ -138,7 +155,12 @@ public sealed class MainForm : Form
         return new FlowLayoutPanel { Dock = DockStyle.Top, Height = 44, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Padding = new Padding(0, 4, 0, 4) };
     }
 
-    static Button MkBtn(string key, int w = 120) => new Button { Text = Lang.T(key), Width = w, Height = 32, Margin = new Padding(4, 2, 4, 2) };
+    static Button MkBtn(string key, int w = 120)
+    {
+        var b = new Button { Text = Lang.T(key), Width = w, Height = 34, Margin = new Padding(4, 2, 4, 2), FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Ink };
+        b.FlatAppearance.BorderColor = Color.FromArgb(216, 210, 204);
+        return b;
+    }
 
     static void Headers(DataGridView g, params string[] keys)
     {
@@ -197,7 +219,7 @@ public sealed class MainForm : Form
     // ---------- POS ----------
     Control BuildPos()
     {
-        var split = new SplitContainer { Dock = DockStyle.Fill };
+        var split = new SplitContainer { Dock = DockStyle.Fill, SplitterWidth = 6 };
         DeferSplit(split, 700, 320);
         prodPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoScroll = true, Padding = new Padding(4) };
         split.Panel1.Controls.Add(prodPanel);
@@ -274,12 +296,13 @@ public sealed class MainForm : Form
                 cat = Convert.ToString(r["category"]);
                 if (!string.IsNullOrEmpty(cat))
                 {
-                    var h = new Label { Text = cat, AutoSize = true, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.FromArgb(58, 42, 33), Margin = new Padding(4, 10, 4, 2) };
+                    var h = new Label { Text = cat, AutoSize = true, Font = new Font("Segoe UI Semibold", 11F), ForeColor = Accent, Margin = new Padding(6, 12, 4, 2) };
                     prodPanel.Controls.Add(h);
                     prodPanel.SetFlowBreak(h, true);
                 }
             }
-            var b = new Button { Width = 148, Height = 62, Tag = r, Margin = new Padding(5), FlatStyle = FlatStyle.Flat, BackColor = Color.White };
+            var b = new Button { Width = 152, Height = 68, Tag = r, Margin = new Padding(5), FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Ink, Font = new Font("Segoe UI Semibold", 9.5F) };
+            b.FlatAppearance.BorderSize = 0;
             long can = r["can_make"] == DBNull.Value ? -1 : Convert.ToInt64(r["can_make"]);
             b.Text = r["name"] + "\n" + Fmt(Convert.ToDouble(r["price"])) + (can >= 0 ? " (" + can + ")" : "");
             if (can == 0) { b.Enabled = false; b.BackColor = Color.Gainsboro; }
@@ -367,7 +390,7 @@ public sealed class MainForm : Form
         ingGrid = MkGrid();
         if (user.IsAdmin)
         {
-            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
+            var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 6 };
             DeferSplit(split, 320);
             split.Panel1.Controls.Add(ingGrid);
             var grp = new GroupBox { Text = Lang.T("moves"), Dock = DockStyle.Fill };
@@ -538,8 +561,8 @@ public sealed class MainForm : Form
         host.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
         host.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var bar = Toolbar();
-        expFrom = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddDays(-30) };
-        expTo = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Value = DateTime.Today };
+        expFrom = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today.AddDays(-30) };
+        expTo = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today };
         var go = MkBtn("refresh", 90); go.Click += (s, e) => Run(LoadExpenses);
         var addB = MkBtn("add_expense", 130);
         addB.Click += (s, e) =>
@@ -572,8 +595,8 @@ public sealed class MainForm : Form
         host.RowStyles.Add(new RowStyle(SizeType.Absolute, 96));
         host.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var bar = Toolbar();
-        dashFrom = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddDays(-30) };
-        dashTo = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Value = DateTime.Today };
+        dashFrom = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today.AddDays(-30) };
+        dashTo = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today };
         var go = MkBtn("refresh", 90); go.Click += (s, e) => Run(LoadDash);
         var csv = MkBtn("export_csv", 110);
         csv.Click += (s, e) => ExportCsv();
@@ -611,7 +634,7 @@ public sealed class MainForm : Form
         cards.Controls.Clear();
         void Card(string label, string val, Color? col = null)
         {
-            var p = new Panel { Dock = DockStyle.Fill, Margin = new Padding(4), BackColor = col ?? Color.WhiteSmoke };
+            var p = new Panel { Dock = DockStyle.Fill, Margin = new Padding(4), BackColor = col ?? Color.White, BorderStyle = BorderStyle.FixedSingle };
             var l = new Label { Text = label, Dock = DockStyle.Top, Height = 24, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.DimGray };
             var v = new Label { Text = val, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Font = new Font("Segoe UI", 13F, FontStyle.Bold) };
             p.Controls.Add(v); p.Controls.Add(l);
@@ -657,13 +680,13 @@ public sealed class MainForm : Form
         host.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
         var bar = Toolbar();
         var addB = MkBtn("add_user", 120); var editB = MkBtn("edit", 90);
-        shFrom = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Value = DateTime.Today.AddDays(-30) };
-        shTo = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Short, Value = DateTime.Today };
+        shFrom = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today.AddDays(-30) };
+        shTo = new DateTimePicker { Width = 110, Format = DateTimePickerFormat.Custom, CustomFormat = "dd/MM/yyyy", Value = DateTime.Today };
         var go = MkBtn("refresh", 90); go.Click += (s, e) => Run(LoadStaff);
         addB.Click += (s, e) => EditUser(0);
         editB.Click += (s, e) => { long id = SelId(usersGrid); if (id > 0) EditUser(id); };
         bar.Controls.Add(addB); bar.Controls.Add(editB); bar.Controls.Add(shFrom); bar.Controls.Add(shTo); bar.Controls.Add(go);
-        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal };
+        var split = new SplitContainer { Dock = DockStyle.Fill, Orientation = Orientation.Horizontal, SplitterWidth = 6 };
         DeferSplit(split, 260);
         usersGrid = MkGrid(); shiftsGrid = MkGrid();
         split.Panel1.Controls.Add(usersGrid);
