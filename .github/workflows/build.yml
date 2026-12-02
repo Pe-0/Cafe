@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   windows:
     runs-on: windows-latest
@@ -24,9 +27,10 @@ jobs:
           name: screenshots
           path: shots
           if-no-files-found: ignore
-      - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: Café latest
-          files: out/Cafe.exe
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest out/Cafe.exe --title "Café (latest)" --notes "Windows exe, single file, no install. Default logins: admin/admin123 (manager), cashier/cashier123. Change them in Settings."
