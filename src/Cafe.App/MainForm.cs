@@ -143,6 +143,9 @@ public sealed class MainForm : Form
     static void Headers(DataGridView g, params string[] keys)
     {
         for (int i = 0; i < keys.Length && i < g.Columns.Count; i++) g.Columns[i].HeaderText = Lang.T(keys[i]);
+        foreach (DataGridViewColumn c in g.Columns)
+            if (c.ValueType == typeof(double) || c.ValueType == typeof(decimal) || c.ValueType == typeof(float))
+                c.DefaultCellStyle.Format = "0.##";
     }
 
     static string Fmt(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
@@ -271,14 +274,14 @@ public sealed class MainForm : Form
                 cat = Convert.ToString(r["category"]);
                 if (!string.IsNullOrEmpty(cat))
                 {
-                    var h = new Label { Text = cat, Width = prodPanel.Width - 30, Height = 26, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.FromArgb(58, 42, 33) };
+                    var h = new Label { Text = cat, AutoSize = true, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.FromArgb(58, 42, 33), Margin = new Padding(4, 10, 4, 2) };
                     prodPanel.Controls.Add(h);
                     prodPanel.SetFlowBreak(h, true);
                 }
             }
             var b = new Button { Width = 148, Height = 62, Tag = r, Margin = new Padding(5), FlatStyle = FlatStyle.Flat, BackColor = Color.White };
             long can = r["can_make"] == DBNull.Value ? -1 : Convert.ToInt64(r["can_make"]);
-            b.Text = r["name"] + "\n" + Fmt(Convert.ToDouble(r["price"])) + (can >= 0 ? "   ×" + can : "");
+            b.Text = r["name"] + "\n" + Fmt(Convert.ToDouble(r["price"])) + (can >= 0 ? " (" + can + ")" : "");
             if (can == 0) { b.Enabled = false; b.BackColor = Color.Gainsboro; }
             b.Click += (s, e) => AddToCart((DataRow)((Button)s).Tag);
             prodPanel.Controls.Add(b);
@@ -383,7 +386,7 @@ public sealed class MainForm : Form
         ingGrid.DataSource = svc.Ingredients(user);
         if (ingGrid.Columns["id"] != null) ingGrid.Columns["id"].Visible = false;
         if (ingGrid.Columns["low"] != null) ingGrid.Columns["low"].Visible = false;
-        Headers(ingGrid, "ingredient", "unit", "in_stock", "cost", "min_stock", "spoon", "low", "days_left", "cups");
+        Headers(ingGrid, "num", "ingredient", "unit", "in_stock", "cost", "min_stock", "spoon", "low", "days_left", "cups");
         foreach (DataGridViewRow row in ingGrid.Rows)
             if (row.Cells["low"]?.Value is bool b && b) row.DefaultCellStyle.BackColor = Color.MistyRose;
         if (moveGrid != null) { moveGrid.DataSource = svc.StockMoves(user); Headers(moveGrid, "num", "when", "ingredient", "unit", "qty", "kind", "cost_total", "user", "note"); }
