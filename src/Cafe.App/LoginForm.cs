@@ -19,22 +19,33 @@ public sealed class LoginForm : Form
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false; MinimizeBox = false;
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(340, 260);
+        ClientSize = new Size(380, 400);
         RightToLeft = Lang.IsAr ? RightToLeft.Yes : RightToLeft.No;
         RightToLeftLayout = Lang.IsAr;
 
+        BackColor = Color.White;
         var title = new Label
         {
             Text = svc.Setting("cafe_name", "Café"),
-            Font = new Font("Segoe UI", 22F, FontStyle.Bold),
+            Font = new Font("Segoe UI Semibold", 30F),
+            ForeColor = Color.FromArgb(58, 42, 33),
             AutoSize = false, TextAlign = ContentAlignment.MiddleCenter,
-            Dock = DockStyle.Top, Height = 60,
+            Dock = DockStyle.Top, Height = 90,
         };
-        var lay = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(24, 8, 24, 16) };
-        userBox = new TextBox { Dock = DockStyle.Top };
-        pwBox = new TextBox { Dock = DockStyle.Top, UseSystemPasswordChar = true };
-        err = new Label { ForeColor = Color.Firebrick, AutoSize = false, Height = 36, Dock = DockStyle.Top };
-        var go = new Button { Text = Lang.T("sign_in"), Dock = DockStyle.Top, Height = 36 };
+        var sub = new Label
+        {
+            Text = Lang.T("login_title"),
+            Font = new Font("Segoe UI", 11F),
+            ForeColor = Color.FromArgb(141, 110, 99),
+            AutoSize = false, TextAlign = ContentAlignment.MiddleCenter,
+            Dock = DockStyle.Top, Height = 30,
+        };
+        var lay = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, Padding = new Padding(36, 12, 36, 24), BackColor = Color.White };
+        userBox = new TextBox { Dock = DockStyle.Top, Height = 30 };
+        pwBox = new TextBox { Dock = DockStyle.Top, UseSystemPasswordChar = true, Height = 30 };
+        err = new Label { ForeColor = Color.Firebrick, AutoSize = false, Height = 30, Dock = DockStyle.Top };
+        var go = new Button { Text = Lang.T("sign_in"), Dock = DockStyle.Top, Height = 42, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(58, 42, 33), ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 11F) };
+        go.FlatAppearance.BorderSize = 0;
         go.Click += (s, e) => DoLogin();
 
         lay.Controls.Add(MkLabel(Lang.T("username")));
@@ -44,6 +55,7 @@ public sealed class LoginForm : Form
         lay.Controls.Add(err);
         lay.Controls.Add(go);
         Controls.Add(lay);
+        Controls.Add(sub);
         Controls.Add(title);
         AcceptButton = go;
     }
