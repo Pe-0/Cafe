@@ -98,7 +98,8 @@ internal static class Shots
     {
         f.StartPosition = FormStartPosition.Manual;
         f.Location = new Point(-32000, -32000);
-        if (f.Width < 1100) f.Size = new Size(1200, 760);
+        if (f.FormBorderStyle != FormBorderStyle.FixedDialog && f.FormBorderStyle != FormBorderStyle.FixedToolWindow && f.Width < 1100)
+            f.Size = new Size(1200, 760);
         f.CreateControl();
         f.Show();
         f.Refresh();
