@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a2a21">
+<title>Café</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#3a2a21;--acc:#8d6e63;--bg:#f7f4f0;--card:#fff;--line:#e7e2dc;--ok:#2e7d32;--bad:#c62828;--mut:#8a8178}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Segoe UI",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:76px}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+header .t{font-size:20px;font-weight:700;flex:1}
+header .s{font-size:11px;color:#cbbcb2}
+header button{background:none;border:1px solid #6b574d;color:#e8ddd5;border-radius:8px;padding:4px 10px;font-size:12px}
+main{padding:12px;max-width:640px;margin:0 auto}
+.banner{background:#fdecea;color:var(--bad);border:1px solid #f5c6c0;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}
+.banner.warn{background:#fff8e1;color:#8d6e00;border-color:#f0e0a8}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.k .l{font-size:12px;color:var(--mut);margin-bottom:4px}
+.k .v{font-size:20px;font-weight:700}
+.k .v.ok{color:var(--ok)}.k .v.bad{color:var(--bad)}
+h3{font-size:14px;margin:14px 0 6px;color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;color:var(--mut);text-align:start;padding:4px 2px;border-bottom:1px solid var(--line)}
+td{padding:6px 2px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+.bad{color:var(--bad)}.ok{color:var(--ok)}.mut{color:var(--mut)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;z-index:6}
+nav button{flex:1;background:none;border:0;padding:10px 0 12px;font-size:12px;color:var(--mut);font-family:inherit}
+nav button.on{color:var(--ink);font-weight:700;border-top:2px solid var(--ink);padding-top:8px}
+nav button span{display:block;font-size:17px;margin-bottom:2px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;padding:8px;border-radius:20px;border:1px solid var(--acc);background:#fff;color:var(--acc);font-family:inherit;font-size:13px}
+.seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+#login{max-width:360px;margin:15vh auto 0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 22px;text-align:center}
+#login .logo{font-size:38px;font-weight:800;margin-bottom:4px}
+#login .sub{color:var(--acc);font-size:13px;margin-bottom:18px}
+input{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;margin:5px 0 10px;font-family:inherit;font-size:14px}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:9px;padding:12px;width:100%;font-size:15px;font-family:inherit}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--bg);color:var(--mut)}
+.stale{font-size:11px;color:var(--mut);text-align:center;padding:4px}
+.feed .it{display:flex;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.feed .it:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const URL_="https://pzdicdxkrfpqsesdqwqw.supabase.co",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6ZGljZHhrcmZwcXNlc2Rxd3F3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNjA5OTcsImV4cCI6MjExMTczNjk5N30.DTk78phpfXonr-90zZRAo_q3aoVqmxDQlSJYSP_rJk8";
+const $=s=>document.querySelector(s);
+const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let lang=localStorage.lang||"ar";
+const TX={
+ar:{app:"Café",login:"دخول المدير",em:"البريد الإلكتروني",pw:"كلمة المرور",go:"دخول",err:"فشل الدخول — تأكد من البيانات",out:"خروج",
+home:"الرئيسية",sales:"المبيعات",stock:"المخزون",staff:"الورديات",log:"السجل",
+today:"اليوم",d7:"٧ أيام",d30:"٣٠ يوم",
+rev:"المبيعات",net:"صافي الربح",cnt:"الفواتير",avg:"متوسط الفاتورة",gross:"مجمل الربح",exp:"المصروفات",waste:"الهالك",sv:"قيمة المخزون",
+top:"الأكثر مبيعاً",recent:"آخر الحركات",low:"مخزون منخفض",lowmsg:"أصناف على وشك النفاد",
+left:"المتبقي",min:"الحد الأدنى",item:"الصنف",days:"يكفي (يوم)",
+time:"الوقت",user:"الموظف",total:"الإجمالي",m:"الدفع",void:"ملغاة",cash:"كاش",card:"فيزا",wallet:"محفظة",
+dur:"المدة",actions:"الحركات",st:"البدء",en:"الانتهاء",
+lsync:"آخر مزامنة",ago:"منذ",none:"لم تحدث بعد",stale:"الجهاز لم يزامن منذ أكثر من ١٥ دقيقة — البيانات قد تكون قديمة",off:"غير متصل — آخر بيانات محفوظة",
+act:"الحدث",det:"التفاصيل",refresh:"تحديث",nodata:"لا توجد بيانات بعد — شغّل برنامج Café على الجهاز وأدخل كلمة مرور المزامنة"},
+en:{app:"Café",login:"Manager sign in",em:"Email",pw:"Password",go:"Sign in",err:"Sign-in failed",out:"Sign out",
+home:"Home",sales:"Sales",stock:"Stock",staff:"Shifts",log:"Log",
+today:"Today",d7:"7 days",d30:"30 days",
+rev:"Revenue",net:"Net profit",cnt:"Receipts",avg:"Avg ticket",gross:"Gross",exp:"Expenses",waste:"Waste",sv:"Stock value",
+top:"Best sellers",recent:"Latest activity",low:"Low stock",lowmsg:"items running out",
+left:"Left",min:"Min",item:"Item",days:"Days left",
+time:"Time",user:"Staff",total:"Total",m:"Pay",void:"void",cash:"cash",card:"card",wallet:"wallet",
+dur:"Length",actions:"Actions",st:"Start",en:"End",
+lsync:"Last sync",ago:"ago",none:"not yet",stale:"The PC has not synced in 15+ minutes — data may be old",off:"Offline — last saved data",act:"Event",det:"Detail",refresh:"Refresh",nodata:"No data yet — open Café on the PC and enter the sync password"}};
+const t=k=>TX[lang][k]||k;
+let S={tab:"home",range:"today",data:null,status:null,offline:false,sess:JSON.parse(localStorage.sess||"null")};
+
+async function http(m,p,body,tok){const r=await fetch(URL_+p,{method:m,headers:{apikey:KEY,Authorization:"Bearer "+(tok||KEY),"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+ if(!r.ok)throw new Error(""+r.status);return r.json()}
+async function login(email,pw){const r=await http("POST","/auth/v1/token?grant_type=password",{email,password:pw});
+ S.sess={tok:r.access_token,ref:r.refresh_token,exp:Date.now()+r.expires_in*1000};localStorage.sess=JSON.stringify(S.sess)}
+async function token(){if(!S.sess)throw new Error("0");
+ if(Date.now()>S.sess.exp-60000){const r=await http("POST","/auth/v1/token?grant_type=refresh_token",{refresh_token:S.sess.ref});
+ S.sess={tok:r.access_token,ref:r.refresh_token,exp:Date.now()+r.expires_in*1000};localStorage.sess=JSON.stringify(S.sess)}return S.sess.tok}
+async function load(){try{const tk=await token();let all=[],from=0;
+ for(;;){const r=await fetch(URL_+"/rest/v1/records?select=tbl,id,data&order=tbl.asc,id.asc",{headers:{apikey:KEY,Authorization:"Bearer "+tk,Range:from+"-"+(from+999),"Range-Unit":"items"}});
+  if(r.status===401)throw new Error("401");if(!r.ok)throw new Error(""+r.status);const j=await r.json();all=all.concat(j);if(j.length<1000)break;from+=1000}
+ const st=await http("GET","/rest/v1/sync_status?select=*&id=eq.1",null,tk);
+ const D={};for(const r of all)(D[r.tbl]=D[r.tbl]||[]).push(r.data);
+ S.data=D;S.status=st[0];S.offline=false;localStorage.cache=JSON.stringify({D,st:st[0]})}
+ catch(e){if(e.message==="401"||e.message==="0"||e.message==="400"){S.sess=null;localStorage.removeItem("sess")}
+  else{const c=JSON.parse(localStorage.cache||"null");if(c){S.data=c.D;S.status=c.st;S.offline=true}}}
+ render()}
+
+const pad=n=>String(n).padStart(2,"0"),ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+function fromDate(){const d=new Date();if(S.range==="d7")d.setDate(d.getDate()-6);if(S.range==="d30")d.setDate(d.getDate()-29);return ymd(d)}
+function cur(){const s=(S.data&&S.data.settings||[]).find(x=>x.k==="currency");return s?s.v:"EGP"}
+function money(v){const n=Math.round((+v||0)*100)/100;return n.toLocaleString(lang==="ar"?"ar-EG":"en-US")+" "+cur()}
+function num(v){return (Math.round((+v||0)*100)/100).toLocaleString(lang==="ar"?"ar-EG":"en-US")}
+function ago(ts){if(!ts)return t("none");const m=Math.round((Date.now()-new Date(ts))/60000);
+ const x=m<1?(lang==="ar"?"الآن":"now"):m<60?m+(lang==="ar"?" د":" min"):m<1440?Math.round(m/60)+(lang==="ar"?" س":" h"):Math.round(m/1440)+(lang==="ar"?" يوم":" d");
+ return t("ago")+" "+x}
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+
+const V={};
+V.home=D=>{const f=fromDate(),sa=(D.sales||[]).filter(s=>s.status==="done"&&s.ts>=f);
+ const ex=sum((D.expenses||[]).filter(e=>e.ts>=f),e=>e.amount);
+ const mv=(D.stock_moves||[]).filter(m=>m.ts>=f);
+ const waste=sum(mv.filter(m=>m.kind==="waste"),m=>m.cost_total);
+ const rev=sum(sa,s=>s.total),cg=sum(sa,s=>s.cogs),net=rev-cg-ex-waste;
+ const ids=new Set(sa.map(s=>s.id)),top={};for(const i of D.sale_items||[])if(ids.has(i.sale_id))top[i.name]=(top[i.name]||0)+i.qty;
+ const tops=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,7);
+ const low=(D.ingredients||[]).filter(i=>i.active&&i.stock<=i.min_stock);
+ const sv=sum((D.ingredients||[]).filter(i=>i.active),i=>i.stock*i.cost);
+ const feed=(D.sales||[]).slice().sort((a,b)=>b.id-a.id).slice(0,8);
+ const k=(l,v,c)=>'<div class="card k"><div class="l">'+t(l)+'</div><div class="v '+(c||"")+'">'+v+'</div></div>';
+ let h="";
+ if(low.length)h+='<div class="banner">⚠ '+t("low")+": "+low.map(i=>E(i.name)).join("، ")+"</div>";
+ h+='<div class="seg">'+["today","d7","d30"].map(r=>'<button class="'+(S.range===r?"on":"")+'" onclick="S.range=\''+r+'\';render()">'+t(r)+'</button>').join("")+"</div>";
+ h+='<div class="grid">'+k("rev",money(rev))+k("net",money(net),net<0?"bad":"ok")+k("cnt",sa.length)+k("avg",money(sa.length?rev/sa.length:0))+k("exp",money(ex+waste))+k("sv",money(sv))+"</div>";
+ if(tops.length)h+="<h3>"+t("top")+'</h3><div class="card"><table>'+tops.map(x=>"<tr><td>"+E(x[0])+"</td><td><b>"+num(x[1])+"</b></td></tr>").join("")+"</table></div>";
+ h+="<h3>"+t("recent")+'</h3><div class="card feed">'+ (feed.length?feed.map(s=>'<div class="it"><span>#'+s.id+" · "+E(s.user)+' · <span class="mut">'+E(s.ts.slice(5,16))+'</span></span><b class="'+(s.status==="void"?"bad":"")+'">'+money(s.total)+"</b></div>").join(""):'<div class="mut" style="padding:8px">'+t("nodata")+"</div>")+"</div>";
+ return h};
+V.sales=D=>{const sa=(D.sales||[]).slice().sort((a,b)=>b.id-a.id).slice(0,80);
+ if(!sa.length)return '<div class="card mut">'+t("nodata")+"</div>";
+ return '<div class="card"><table><tr><th>#</th><th>'+t("time")+"</th><th>"+t("user")+"</th><th>"+t("m")+"</th><th>"+t("total")+"</th></tr>"+
+ sa.map(s=>"<tr><td>"+s.id+"</td><td>"+E(s.ts.slice(5,16))+"</td><td>"+E(s.user)+"</td><td>"+(t(s.method)||E(s.method))+'</td><td class="'+(s.status==="void"?"bad":"")+'">'+money(s.total)+(s.status==="void"?" · "+t("void"):"")+"</td></tr>").join("")+"</table></div>"};
+V.stock=D=>{const ing=(D.ingredients||[]).filter(i=>i.active).sort((a,b)=>(a.stock<=a.min_stock?0:1)-(b.stock<=b.min_stock?0:1)||a.name.localeCompare(b.name));
+ if(!ing.length)return '<div class="card mut">'+t("nodata")+"</div>";
+ const used={};for(const m of (D.stock_moves||[]).filter(m=>m.kind==="sale"&&m.ts>=ymd(new Date(Date.now()-7*864e5))))used[m.ingredient_id]=(used[m.ingredient_id]||0)-m.qty;
+ return '<div class="card"><table><tr><th>'+t("item")+"</th><th>"+t("left")+"</th><th>"+t("min")+"</th><th>"+t("days")+"</th></tr>"+
+ ing.map(i=>{const d=used[i.id]?i.stock/(used[i.id]/7):null;
+  return '<tr><td class="'+(i.stock<=i.min_stock?"bad":"")+'">'+E(i.name)+"</td><td>"+num(i.stock)+" "+E(i.unit)+"</td><td class='mut'>"+num(i.min_stock)+"</td><td>"+(d==null?"—":num(d))+"</td></tr>"}).join("")+"</table></div>"};
+V.staff=D=>{const sh=(D.shifts||[]).slice().sort((a,b)=>b.id-a.id).slice(0,40);
+ if(!sh.length)return '<div class="card mut">'+t("nodata")+"</div>";
+ return '<div class="card"><table><tr><th>'+t("user")+"</th><th>"+t("st")+"</th><th>"+t("dur")+"</th></tr>"+
+ sh.map(s=>{const e=s.end||s.last;const m=Math.max(0,Math.round((new Date(e.replace(" ","T"))-new Date(s.start.replace(" ","T")))/60000));
+  return "<tr><td>"+E(s.name||s.user)+"</td><td>"+E(s.start.slice(5,16))+"</td><td>"+m+(lang==="ar"?" د":" min")+"</td></tr>"}).join("")+"</table></div>"};
+V.log=D=>{const lg=(D.logs||[]).slice().sort((a,b)=>b.id-a.id).slice(0,80);
+ if(!lg.length)return '<div class="card mut">'+t("nodata")+"</div>";
+ return '<div class="card"><table><tr><th>'+t("time")+"</th><th>"+t("user")+"</th><th>"+t("act")+"</th><th>"+t("det")+"</th></tr>"+
+ lg.map(l=>"<tr><td>"+E(l.ts.slice(5,16))+"</td><td>"+E(l.user)+"</td><td>"+E(l.action)+'</td><td class="mut">'+E(l.detail||"")+"</td></tr>").join("")+"</table></div>"};
+
+function render(){const app=$("#app");
+ if(!S.sess){document.dir=lang==="ar"?"rtl":"ltr";app.innerHTML='<div id="login"><div class="logo">Café</div><div class="sub">'+t("login")+'</div>'+
+  '<input id="em" type="email" placeholder="'+t("em")+'" dir="ltr"><input id="pw" type="password" placeholder="'+t("pw")+'" dir="ltr">'+
+  '<button class="btn" id="go">'+t("go")+'</button><div id="lerr" class="bad" style="margin-top:8px;font-size:13px"></div></div>';
+  $("#go").onclick=async()=>{$("#lerr").textContent="";try{await login($("#em").value.trim(),$("#pw").value);load()}catch(e){$("#lerr").textContent=t("err")}};
+  $("#pw").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};return}
+ const D=S.data||{};
+ const last=S.status&&(S.status.last_push||S.status.updated_at);
+ const staleMin=last?(Date.now()-new Date(last))/60000:1e9;
+ let h='<header><div><div class="t">'+t("app")+'</div><div class="s">'+t("lsync")+": "+ago(last)+(S.offline?" · "+t("off"):"")+"</div></div>"+
+  '<button onclick="load()">'+t("refresh")+'</button><button onclick="localStorage.removeItem(\'sess\');S.sess=null;render()">'+t("out")+"</button></header><main>";
+ if(staleMin>15&&!S.offline)h+='<div class="banner warn">'+t("stale")+"</div>";
+ h+=(V[S.tab]?V[S.tab](D):"")+"</main>";
+ h+="<nav>"+[["home","⌂"],["sales","🧾"],["stock","📦"],["staff","👥"],["log","≡"]].map(x=>'<button class="'+(S.tab===x[0]?"on":"")+'" onclick="S.tab=\''+x[0]+'\';render()"><span>'+x[1]+"</span>"+t(x[0])+"</button>").join("")+"</nav>";
+ app.innerHTML=h}
+
+render();load();setInterval(()=>{if(S.sess)load()},30000);
+</script>
+</body>
+</html>
