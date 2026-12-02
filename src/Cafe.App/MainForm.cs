@@ -141,6 +141,8 @@ public sealed class MainForm : Form
         g.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
         g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 9.5F);
         g.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Ink;
+        g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Color.White;
         g.ColumnHeadersDefaultCellStyle.Padding = new Padding(4);
         g.DefaultCellStyle.Padding = new Padding(4, 2, 4, 2);
         g.DefaultCellStyle.SelectionBackColor = Accent;
@@ -410,6 +412,7 @@ public sealed class MainForm : Form
         if (ingGrid.Columns["id"] != null) ingGrid.Columns["id"].Visible = false;
         if (ingGrid.Columns["low"] != null) ingGrid.Columns["low"].Visible = false;
         Headers(ingGrid, "num", "ingredient", "unit", "in_stock", "cost", "min_stock", "spoon", "low", "days_left", "cups");
+        if (ingGrid.Columns["cups"] != null) ingGrid.Columns["cups"].FillWeight = 170;
         foreach (DataGridViewRow row in ingGrid.Rows)
             if (row.Cells["low"]?.Value is bool b && b) row.DefaultCellStyle.BackColor = Color.MistyRose;
         if (moveGrid != null) { moveGrid.DataSource = svc.StockMoves(user); Headers(moveGrid, "num", "when", "ingredient", "unit", "qty", "kind", "cost_total", "user", "note"); }
@@ -552,6 +555,7 @@ public sealed class MainForm : Form
             ? new[] { "num", "when", "user", "method", "order_type", "subtotal", "discount", "tax", "total", "cogs", "status" }
             : new[] { "num", "when", "user", "method", "order_type", "subtotal", "discount", "tax", "total", "status" };
         Headers(salesGrid, keys);
+        if (salesGrid.Columns["ts"] != null) salesGrid.Columns["ts"].FillWeight = 150;
     }
 
     // ---------- Expenses ----------
