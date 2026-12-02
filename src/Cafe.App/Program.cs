@@ -22,6 +22,16 @@ internal static class Program
         Directory.CreateDirectory(dir);
         var db = new Db(Path.Combine(dir, "cafe.db"));
         var svc = new CafeService(db);
+        // Daily automatic local backup, keep the last 7.
+        try
+        {
+            var bkDir = Path.Combine(dir, "backups");
+            Directory.CreateDirectory(bkDir);
+            var today = Path.Combine(bkDir, "cafe-" + DateTime.Now.ToString("yyyyMMdd") + ".db");
+            if (!File.Exists(today)) svc.Db.BackupTo(today);
+            foreach (var old in Directory.GetFiles(bkDir, "cafe-*.db").OrderByDescending(f => f).Skip(7)) File.Delete(old);
+        }
+        catch { }
         var sync = new SyncService(svc);
         sync.Start();
         Lang.IsAr = svc.Setting("lang", "ar") != "en";
