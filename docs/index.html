@@ -150,7 +150,7 @@ function render(){const app=$("#app");
   $("#go").onclick=async()=>{$("#lerr").textContent="";try{await login($("#em").value.trim(),$("#pw").value);load()}catch(e){$("#lerr").textContent=t("err")}};
   $("#pw").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};return}
  const D=S.data||{};
- const last=S.status&&(S.status.last_push||S.status.updated_at);
+ const last=S.status&&(S.status.last_sync||S.status.updated_at);
  const staleMin=last?(Date.now()-new Date(last))/60000:1e9;
  let h='<header><div><div class="t">'+t("app")+'</div><div class="s">'+t("lsync")+": "+ago(last)+(S.offline?" · "+t("off"):"")+"</div></div>"+
   '<button onclick="load()">'+t("refresh")+'</button><button onclick="localStorage.removeItem(\'sess\');S.sess=null;render()">'+t("out")+"</button></header><main>";
