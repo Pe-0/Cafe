@@ -10,6 +10,8 @@ namespace Cafe.App;
 
 internal static class Program
 {
+    public static bool Headless;
+
     [STAThread]
     static int Main(string[] args)
     {
@@ -46,6 +48,7 @@ internal static class Shots
 {
     public static int Run(string dir, string[] args)
     {
+        Program.Headless = true;
         Directory.CreateDirectory(dir);
         Lang.IsAr = !args.Contains("--en");
         var tmp = Path.Combine(Path.GetTempPath(), "cafe-shots-" + Guid.NewGuid().ToString("N"));
@@ -70,20 +73,24 @@ internal static class Shots
         Render(new LoginForm(svc), Path.Combine(dir, "01-login.png"));
 
         var names = new[] { "pos", "stock", "products", "sales", "expenses", "dashboard", "staff", "audit", "settings" };
-        using (var f = new MainForm(svc, sync, admin))
+        try
         {
-            for (int i = 0; i < f.TabCount && i < names.Length; i++)
+            using (var f = new MainForm(svc, sync, admin))
             {
-                f.ShowTab(i);
-                Render(f, Path.Combine(dir, $"{i + 2:00}-{names[i]}.png"), keep: true);
+                for (int i = 0; i < f.TabCount && i < names.Length; i++)
+                {
+                    try { f.ShowTab(i); Render(f, Path.Combine(dir, $"{i + 2:00}-{names[i]}.png"), keep: true); }
+                    catch (Exception ex) { File.WriteAllText(Path.Combine(dir, $"err-{names[i]}.txt"), ex.ToString()); }
+                }
+            }
+            var cashier = svc.Login("cashier", "cashier123");
+            using (var f = new MainForm(svc, sync, cashier))
+            {
+                try { f.ShowTab(0); Render(f, Path.Combine(dir, "11-cashier-pos.png"), keep: true); }
+                catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "err-cashier.txt"), ex.ToString()); }
             }
         }
-        var cashier = svc.Login("cashier", "cashier123");
-        using (var f = new MainForm(svc, sync, cashier))
-        {
-            f.ShowTab(0);
-            Render(f, Path.Combine(dir, "11-cashier-pos.png"), keep: true);
-        }
+        catch (Exception ex) { File.WriteAllText(Path.Combine(dir, "err-main.txt"), ex.ToString()); }
         return 0;
     }
 
